@@ -4,36 +4,34 @@ NOFLUFFJOBS_CONFIG = {
     "headers": {
         "Accept": "application/json, text/plain, */*",
         "Content-Type": "application/infiniteSearch+json",
-        "User-Agent": "Python learning project"
+        "User-Agent": "Python learning project",
     },
     "body": {
         "criteria": "",
         "url": {"searchParam": "data"},
         "rawSearch": "data",
         "pageSize": 20,
-        "withSalaryMatch": True
+        "withSalaryMatch": True,
     },
-    "method": "POST"
+    "method": "POST",
 }
 
 JUSTJOINIT_CONFIG = {
     "service_name": "justjoinit",
-    "url": "https://justjoin.it/api/offers",
-    "headers": {
-        "Accept": "application/json",
-        "User-Agent": "Python learning project"
-    },
-    "body": {},  # jeśli API wymaga POST z parametrami, wpisujesz tutaj
-    "method": "GET"
+    "url": "https://api.justjoin.it/v2/user-panel/offers/by-cursor?categories[]=19&cityRadiusKm=30&currency=pln&from=0&itemsCount=100&orderBy=DESC&sortBy=published",
+    "headers": {"Accept": "application/json", "User-Agent": "Python learning project"},
+    "body": {},
+    "method": "GET",
 }
 
 SOLIDJOBS_CONFIG = {
-    "service_name": "pracuj",
-    "url": "https://api.pracuj.pl/offers",
+    "service_name": "solidjobs",
+    "url": "https://solid.jobs/api/offers?division=it&sortOrder=default",
     "headers": {
-        "Accept": "application/json",
-        "User-Agent": "Python learning project"
+        "Accept": "application/vnd.solidjobs.jobofferlist+json, application/json, text/plain, */*",
+        "Content-Type": "application/vnd.solidjobs.jobofferlist+json; charset=UTF-8",
+        "User-Agent": "Python learning project",
     },
     "body": {},
-    "method": "GET"
+    "method": "GET",
 }
