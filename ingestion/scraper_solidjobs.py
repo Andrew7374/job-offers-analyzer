@@ -2,6 +2,7 @@ from ingestion.base_scraper import BaseScraper
 from ingestion.scraper_config import SOLIDJOBS_CONFIG
 import requests
 import time
+import datetime
 
 
 class SolidJobsScraper(BaseScraper):
@@ -15,6 +16,10 @@ class SolidJobsScraper(BaseScraper):
         )
 
     def get_data_from_api(self):
+        metadata = {"run_id": str(self.uuid)}
+        metadata["date_scraped"] = datetime.datetime.now().strftime("%Y%m%d %H:%M:%S")
+        metadata["page"] = "1"
+
         try:
             response = requests.request(
                 method=self.method, url=self.url, headers=self.headers
@@ -28,7 +33,8 @@ class SolidJobsScraper(BaseScraper):
             f"[scraper_{self.service_name}] Response: {response.status_code} Offers: {len(response_json)}"
         )
 
-        self.save_data_to_json(response_json, 1)
+        # self.save_data_to_json(response_json, 1)
+        self.save_data_to_mongo(response_json, metadata, self.service_name)
         time.sleep(5)
 
 

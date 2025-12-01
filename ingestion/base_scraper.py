@@ -1,11 +1,10 @@
 import datetime
-import requests
 import json
 from yarl import URL
-import time
 import uuid
 import os
 from abc import ABC, abstractmethod
+from pymongo import MongoClient, errors
 
 
 class BaseScraper(ABC):
@@ -25,8 +24,19 @@ class BaseScraper(ABC):
         with open(target_dir, "w") as file:
             file.write(json.dumps(json_obj))
 
-    def save_data_to_mongo(self):
-        pass
+    def save_data_to_mongo(self, offers, metadata, source):
+        client = MongoClient("mongodb://admin:secret@localhost:27017/")
+        try:
+            db = client["job_offers"]
+            collection = db["offers_raw"]
+
+            insert_data = {"source": source, "raw_data": offers, "metadata": metadata}
+            result = collection.insert_one(insert_data)
+            print(f"Saved {len(offers)} offers to db. Result: {result.inserted_id}")
+        except errors.PyMongoError as e:
+            print(e)
+        except Exception as e:
+            print(e)
 
     @abstractmethod
     def get_data_from_api(self):

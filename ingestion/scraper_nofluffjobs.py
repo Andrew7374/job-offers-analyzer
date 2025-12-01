@@ -1,3 +1,4 @@
+import datetime
 from ingestion.base_scraper import BaseScraper
 from ingestion.scraper_config import NOFLUFFJOBS_CONFIG
 import requests
@@ -24,12 +25,18 @@ class NoFluffJobsScraper(BaseScraper):
         max_page = 1
         current_page = 1
 
+        metadata = {"run_id": str(self.uuid)}
+
         while current_page <= max_page:
             if current_page == 1:
                 url_iteration = str(self.url)
             else:
                 url_iteration = str(self.url.update_query(pageTo=current_page))
 
+            metadata["date_scraped"] = datetime.datetime.now().strftime(
+                "%Y%m%d %H:%M:%S"
+            )
+            metadata["page"] = current_page
             try:
                 response = requests.request(
                     method=self.method,
@@ -53,7 +60,10 @@ class NoFluffJobsScraper(BaseScraper):
                 f"[scraper_{self.service_name}] Page: {current_page}/{max_page} Response: {response.status_code} Count: {count} Offers: {len(response_json['postings'])}"
             )
 
-            self.save_data_to_json(response_json["postings"], current_page)
+            # self.save_data_to_json(response_json['postings'], current_page)
+            self.save_data_to_mongo(
+                response_json["postings"], metadata, self.service_name
+            )
             time.sleep(5)
             current_page += 1
 
