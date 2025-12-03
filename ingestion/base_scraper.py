@@ -24,15 +24,21 @@ class BaseScraper(ABC):
         with open(target_dir, "w") as file:
             file.write(json.dumps(json_obj))
 
+    def add_metadata(self, offers, metadata):
+        for offer in offers:
+            offer['date_scraped_sys'] = metadata['date_scraped']
+            offer['page_sys'] = metadata['page']
+            offer['run_id_sys'] = metadata['run_id']
+        return offers
+
     def save_data_to_mongo(self, offers, metadata, source):
         client = MongoClient("mongodb://admin:secret@localhost:27017/")
         try:
+            offers_with_metadata = self.add_metadata(offers, metadata)
             db = client["job_offers"]
-            collection = db["offers_raw"]
-
-            insert_data = {"source": source, "raw_data": offers, "metadata": metadata}
-            result = collection.insert_one(insert_data)
-            print(f"Saved {len(offers)} offers to db. Result: {result.inserted_id}")
+            collection = db[f"offers_raw_{self.service_name}"]
+            result = collection.insert_many(offers_with_metadata)
+            print(f"Saved {len(result.inserted_ids)} offers to collection: {collection.name}")
         except errors.PyMongoError as e:
             print(e)
         except Exception as e:
