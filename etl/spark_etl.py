@@ -35,6 +35,16 @@ solidjobs_schema = StructType(
     ]
 )
 
+justjoinit_schema = StructType(
+    [
+        StructField("_id", StringType(), True),
+        StructField("guid", StringType(), True),
+        StructField("companyName", StringType(), True),
+        StructField("title", StringType(), True),
+        StructField("experienceLevel", StringType(), True),
+    ]
+)
+
 target_schema = StructType([
     StructField('_id', IntegerType(), False),
     StructField('external_id', StringType(), False),
@@ -83,6 +93,61 @@ def transform_solidjobs(df: DataFrame) -> DataFrame:
         array(col('experienceLevel')).alias('seniority'),
     )
 
+def transform_justjoinit(df: DataFrame) -> DataFrame:
+    return df.select(
+        col('service_name'),
+        col('_id'),
+        col('guid').alias('external_id'),
+        col('companyName').alias('company'),
+        col('title'),
+        array(col('experienceLevel')).alias('seniority'),
+    )
+
+def normalize_seniority(values):
+    MAPPING = {
+        "junior": "junior",
+        "regular": "mid",
+        "mid": "mid",
+        "senior": "senior",
+        "lead": "lead",
+        # do rozszerzenia
+    }
+
+    if not values:
+        return None
+        # jeśli string
+    if isinstance(values, str):
+        return MAPPING.get(values.lower().strip(), values.lower().strip())
+        # jeśli lista
+    if isinstance(values, list):
+        return [
+            MAPPING.get(v.lower().strip(), v.lower().strip())
+            for v in values if v
+        ]
+    return None
+
+def normalize_seniority2(df):
+    #todo przemyslec to jeszcze, bo np dla 'Staż' zwraca 'staż' - nie wiem czy to najlepsze czy nie lepiej zwracac np 'unmapped'
+    # + rozkminic jak dziala ten coalesce i transform ponizszy
+    mapping = create_map(
+        #lit("junior"), lit("junior"),
+        lit("regular"), lit("mid"),
+        lit("mid"), lit("mid"),
+        lit("senior"), lit("senior"),
+        lit("lead"), lit("lead")
+    )
+    return df.withColumn(
+        "seniority_norm",
+        transform(
+            col("seniority"),
+            lambda x: coalesce(mapping.getItem(lower(trim(x))), lower(trim(x)))
+        )
+    )
+
+def normalize_all(df: DataFrame) -> DataFrame:
+    df = normalize_seniority2(df)
+    return df
+
 # Odczyt danych z bazy i kolekcji
 df_nofluffjobs = spark.read.format("mongodb") \
     .option("database", "job_offers") \
@@ -102,17 +167,36 @@ df_solidjobs = spark.read.format("mongodb") \
 df_solidjobs.printSchema()
 df_solidjobs.show(5, truncate=False)
 
-# Czyszczenie / normalizacja
+df_justjoinit = spark.read.format("mongodb") \
+    .option("database", "job_offers") \
+    .option("collection", "offers_raw_justjoinit") \
+    .schema(schema=justjoinit_schema) \
+    .load().withColumn('service_name', lit('justjoinit'))
+
+df_justjoinit.printSchema()
+df_justjoinit.show(5, truncate=False)
+
+# Czyszczenie
 df_nofluffjobs_clean = transform_nofluffjobs(df_nofluffjobs)
 df_solidjobs_clean = transform_solidjobs(df_solidjobs)
+df_justjoinit_clean = transform_justjoinit(df_justjoinit)
 
 df_nofluffjobs_clean.printSchema()
 #df_nofluffjobs_clean.show(5, truncate=False)
 df_solidjobs_clean.printSchema()
 #df_solidjobs_clean.show(5, truncate=False)
+df_justjoinit_clean.printSchema()
+df_justjoinit.show(5, truncate=False)
 
-df_all_clean = df_nofluffjobs_clean.unionByName(df_solidjobs_clean)
-df_all_clean.show(20, truncate=False)
+df_all_clean = df_nofluffjobs_clean.unionByName(df_solidjobs_clean).unionByName(df_justjoinit_clean)
+
+# Normalizacja
+df_all_normalized = normalize_all(df_all_clean)
+
+# Prezentacja
+df_sample = df_all_normalized.sample(fraction=0.05)  # losowe ograniczenie danych do 5%
+df_sample.show(100, truncate=False)
+
 
 
 # Agregacje - pomysly
