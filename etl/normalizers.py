@@ -10,10 +10,11 @@ def normalize_seniority(df):
     )
     return df.withColumn(
         "seniority_norm",
+        when(col('seniority').isNotNull(),
         transform(
             col("seniority"),
-            lambda x: coalesce(mapping.getItem(lower(trim(col(x)))), lit(None))
-        )
+            lambda x: coalesce(mapping.getItem(lower(trim(x))), lit(None))
+        )).otherwise(lit(None))
     )
 
 def normalize_all(df: DataFrame) -> DataFrame:

@@ -24,8 +24,8 @@ df_nofluffjobs = spark.read.format("mongodb") \
     .schema(schema=NOFLUFFJOBS_SCHEMA) \
     .load().withColumn('service_name_sys', lit('nofluffjobs'))
 
-df_nofluffjobs.printSchema()
-df_nofluffjobs.show(5, truncate=False)
+# df_nofluffjobs.printSchema()
+# df_nofluffjobs.show(5, truncate=False)
 
 df_solidjobs = spark.read.format("mongodb") \
     .option("database", "job_offers") \
@@ -42,32 +42,41 @@ df_justjoinit = spark.read.format("mongodb") \
     .schema(schema=JUSTJOINIT_SCHEMA) \
     .load().withColumn('service_name_sys', lit('justjoinit'))
 
-df_justjoinit.printSchema()
-df_justjoinit.show(5, truncate=False)
+# df_justjoinit.printSchema()
+# df_justjoinit.show(5, truncate=False)
 
 # Czyszczenie / target schema
-df_nofluffjobs_clean = transform_nofluffjobs(df_nofluffjobs)
+#df_nofluffjobs_clean = transform_nofluffjobs(df_nofluffjobs)
 df_solidjobs_clean = transform_solidjobs(df_solidjobs)
-df_justjoinit_clean = transform_justjoinit(df_justjoinit)
+#df_justjoinit_clean = transform_justjoinit(df_justjoinit)
 
-df_nofluffjobs_clean.printSchema()
+#df_nofluffjobs_clean.printSchema()
 #df_nofluffjobs_clean.show(5, truncate=False)
 df_solidjobs_clean.printSchema()
-#df_solidjobs_clean.show(5, truncate=False)
-df_justjoinit_clean.printSchema()
+df_solidjobs_clean.show(5, truncate=False)
+print('clean')
+#df_justjoinit_clean.printSchema()
 df_justjoinit.show(5, truncate=False)
 
-#df_all_clean = df_nofluffjobs_clean.unionByName(df_solidjobs_clean).unionByName(df_justjoinit_clean)
-df_all_clean = df_justjoinit_clean.unionByName(df_solidjobs_clean, True).unionByName(df_solidjobs_clean, True)
+# Wymuszenie typu TARGET_SCHEMA - dla brakujacych kolumn bedzie NULL
+print('enforced')
+#df_justjoinit_clean_enforced = enforce_schema(df_justjoinit_clean, TARGET_SCHEMA)
+#df_justjoinit_clean_enforced.printSchema()
+df_solidjobs_clean_enforced = enforce_schema(df_solidjobs_clean, TARGET_SCHEMA)
+df_solidjobs_clean_enforced.show(10, False)
 
-df_all_clean.printSchema()
+#df_all_clean = df_justjoinit_clean_enforced.unionByName(df_solidjobs_clean, True).unionByName(df_nofluffjobs_clean, True)
 
-# Normalizacja
-df_all_normalized = normalize_all(df_all_clean)
+#df_all_clean.printSchema()
+#df_all_clean.sample(fraction=0.05).show(100, False)
 
-# Prezentacja
-df_sample = df_all_normalized.sample(fraction=0.05)  # losowe ograniczenie danych do 5%
-df_sample.show(100, truncate=False)
+# # Normalizacja
+# df_all_normalized = normalize_all(df_all_clean)
+# df_all_normalized.printSchema()
+#
+# # Prezentacja
+# df_sample = df_all_normalized.sample(fraction=0.05)  # losowe ograniczenie danych do 5%
+# df_sample.show(100, truncate=False)
 
 
 
@@ -83,5 +92,12 @@ df_sample.show(100, truncate=False)
 #   wszystkie skillsy sa w ogloszeniu w sekcji 'skills', czesto dodatkowe sa tam wrzucane
 #
 
+# todo next time
+# 1. languages / skills - jaki format? sama lista czy uwzgledniac tez te poziomy (solidjobs)?
+# 2. languages / skills - ujednolicic format, bo jjit bralem tak jak bylo, a solidjobs to lista
+# 3. zastanowic sie nad remotePossible w solidjobs w transformations - chyba lepiej zrobic odrazu tam mapowanie, taka wstepna normalizacja
+# 4. zrobic scheme i transformacje dla nofluffjobs
+# 5. posprzatac spark_etl, ladnie opisac etapy, sformatowac kod
+# 6. napisac kolejne funkcje normalizacji
 
 

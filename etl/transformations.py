@@ -10,9 +10,6 @@ from pyspark.sql.types import (
     BooleanType,
 )
 
-#todo nazewnictwo mi sie tutaj niepodoba, to bardziej 'naming' albo 'mapping'
-
-# funkcje transform - osobny plik
 def transform_nofluffjobs(df: DataFrame) -> DataFrame:
     return df.select(
         col('service_name_sys'),
@@ -21,52 +18,81 @@ def transform_nofluffjobs(df: DataFrame) -> DataFrame:
         col('title'),
         col('name').alias('company'),
         from_json(col('seniority'), ArrayType(StringType())).alias('seniority'),
-
     )
 
 def transform_solidjobs(df: DataFrame) -> DataFrame:
     return df.select(
         col('service_name_sys'),
+        to_timestamp("date_scraped_sys", "yyyyMMdd HH:mm:ss").alias("date_scraped_sys"),
+        # col('page_sys'), - SKIP
+        col('run_id_sys'),
         col('_id'),
         col('id').alias('external_id'),
         col('jobTitle').alias('title'),
         col('companyName').alias('company'),
+        transform(col('requiredSkills'), lambda x: x["name"]).alias('skills_required'), # ignore skillType & skillLevel
+        # skills_nice_to_have - MISSING
+        transform(col('requiredLanguages'), lambda x: x["name"]).alias('languages'),  # ignore skillType & skillLevel
+        array(col('remotePossible')).alias('workplace_type'),   # troche mi sie nie podoba, bo to sie odnosi do pracy zdalnej
+        # i np mam wartosc: 'Mozliwa czesciowo' - musialbym pozniej w normalizers robic specjalne case dla solidjobs
+        # chyba lepiej to tutaj tak z grubsza przemapowac
+        array(struct(
+            col("salaryRange.employmentType").alias("contract_type"),
+            col("workload").alias("employment_type"),
+            col("salaryRange.lowerBound").alias("salary_min"),
+            col("salaryRange.upperBound").alias("salary_max"),
+            col("salaryRange.currency").alias("currency"),
+            col("salaryRange.salaryPeriod").alias("period")
+        )).alias('salary_info'),
         array(col('experienceLevel')).alias('seniority'),
-
+        # country - MISSING
+        col('companyCity').alias('city'),
+        col('companyAddress').alias('street'),
+        col('officeLatitude').alias('latitude'),
+        col('officeLongitude').alias('longitude'),
+        # locations - MISSING
+        to_timestamp("validFrom", "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSXXX").alias("publication_date"),
+        # refresh_date - MISSING
+        to_timestamp("validTo", "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSXXX").alias("expire_date"),
+        # interview_online - MISSING
     )
 
 def transform_justjoinit(df: DataFrame) -> DataFrame:
-    #todo 1. tu powinny dziac sie 2 rzeczy: a) mapowanie nazw ze zrodla do targetu
-    # b) transformacje po drodze -> np zamiana stringa, ktory wyglada jak lista na array
-    # dodatkowo, tu powinienem zrobic logike przepisywania wartosci z employmentTypes na salary
-    # i obsluge pol z datami
     return df.select(
         col('service_name_sys'),
-        col('date_scraped_sys'),
+        to_timestamp("date_scraped_sys", "yyyyMMdd HH:mm:ss").alias("date_scraped_sys"),
         # col('page_sys'), - SKIP
         col('run_id_sys'),
         col('_id'),
         col('guid').alias('external_id'),
         col('title'),
         col('companyName').alias('company'),
-        array(col('requiredSkills')).alias('skills_required'),
-        array(col('niceToHaveSkills')).alias('skills_nice_to_have'),
-        col('languages'),
-        col('workplaceType').alias('workplace_type'),
-        col('employmentTypes').alias('employment_type'),    # todo zrobic mapping na salary, obecnie to jest zle, bo robie alias tak jakby dane pod spodem sie zgadzaly
-        # contract_type - MISSING
+        from_json(col("requiredSkills"), ArrayType(StringType())).alias('skills_required'),
+        from_json(col("niceToHaveSkills"), ArrayType(StringType())).alias('skills_nice_to_have'),
+        col('languages'),   # do sprawdzenia jaki format
+        array(col('workplaceType')).alias('workplace_type'),
+        transform(col('employmentTypes'), lambda x: struct(
+            x["type"].alias("contract_type"),
+            col("workingTime").alias("employment_type"),
+            x["from"].alias("salary_min"),
+            x["to"].alias("salary_max"),
+            x["currency"].alias("currency"),
+            lit('monthly').alias('period')      # zalozenie, brak w danych
+        )).alias('salary_info'),
         array(col('experienceLevel')).alias('seniority'),
-        # salary_min - info in EmploymentTypes
-        # salary_max - info in EmploymentTypes
-        # currency - info in EmploymentTypes
         # country - MISSING
         col('city'),
         col('street'),
         col('latitude'),
         col('longitude'),
-        col('multilocation').alias('locations'),        # todo generalnie sie zgadza, ale drop na 'slug' - nie uzywam
-        col('publishedAt').alias('publication_date'),   # todo zrobic cast na timestamp
-        col('lastPublishedAt').alias('refresh_date'),   # todo zrobic cast na timestamp
-        col('expiredAt').alias('expire_date'),          # todo zrobic cast na timestamp
+        transform(col('multilocation'), lambda x: struct(
+            x["city"].alias("city"),
+            x["street"].alias("street"),
+            x["latitude"].alias("latitude"),
+            x["longitude"].alias("longitude")
+        )).alias('locations'),
+        to_timestamp("publishedAt", "yyyy-MM-dd'T'HH:mm:ss.SSSX").alias("publication_date"),
+        to_timestamp("lastPublishedAt", "yyyy-MM-dd'T'HH:mm:ss.SSSX").alias("refresh_date"),
+        to_timestamp("expiredAt", "yyyy-MM-dd'T'HH:mm:ss.SSSX").alias("expire_date"),
         col('remoteInterview').alias('interview_online')
     )
