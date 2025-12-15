@@ -8,7 +8,7 @@ from pyspark.sql.types import (
     IntegerType,
     ArrayType,
     FloatType,
-    BooleanType,
+    BooleanType
 )
 from pyspark.sql.functions import *
 
@@ -27,13 +27,75 @@ def enforce_schema(df, target_schema):
 
 
 # schemas - osobny plik
+
+NOFLUFFJOBS_SCHEMA_LOCATION = StructType([
+    StructField("places", ArrayType(
+        StructType([
+            StructField("country", StructType([
+                StructField("code", StringType(), True),
+                StructField("name", StringType(), True),
+            ]), True),
+            StructField("province", StringType(), True),
+            StructField("city", StringType(), True),
+            StructField("street", StringType(), True),
+            StructField("postalCode", StringType(), True),
+            StructField("geoLocation", StructType([
+                StructField("latitude", FloatType(), True),
+                StructField("longitude", FloatType(), True),
+            ]), True),
+            StructField("url", StringType(), True),
+        ])
+    ), True),
+    StructField("fullyRemote", BooleanType(), True),
+    StructField("covidTimeRemotely", BooleanType(), True),
+    StructField("hybridDesc", StringType(), True)
+])
+
+NOFLUFFJOBS_SCHEMA_SALARY = StructType([
+    StructField("from", FloatType(), True),
+    StructField("to", FloatType(), True),
+    StructField("type", StringType(), True),
+    StructField("currency", StringType(), True),
+    StructField("disclosedAt", StringType(), True),
+    StructField("flexibleUpperBound", BooleanType(), True)
+])
+
+NOFLUFFJOBS_SCHEMA_TILES = StructType([
+    StructField("values", ArrayType(
+        StructType([
+            StructField("value", StringType(), True),
+            StructField("type", StringType(), True),
+        ])
+    ), True)
+])
+
 NOFLUFFJOBS_SCHEMA = StructType(
     [
         StructField("_id", StringType(), True),
         StructField("id", StringType(), True),
         StructField("name", StringType(), True),  # company
+        StructField("location", NOFLUFFJOBS_SCHEMA_LOCATION, True),
+        StructField("posted", StringType(), True),  # timestamp later
+        StructField("renewed", StringType(), True), # timestamp later
         StructField("title", StringType(), True),
+        # logo - SKIP
+        # category - SKIP
         StructField("seniority", StringType(), True),
+        # url - SKIP
+        # regions - SKIP
+        # fullyRemote - SKIP (mam ta informacje w 'location')
+        StructField("salary", NOFLUFFJOBS_SCHEMA_SALARY, True),
+        # flavors - SKIP
+        # topInSearch - SKIP
+        # highlighted - SKIP
+        # help4Ua - SKIP
+        # reference - SKIP
+        # searchBoost - SKIP
+        StructField("onlineInterviewAvailable", BooleanType(), True),
+        StructField("tiles", NOFLUFFJOBS_SCHEMA_TILES, True),
+        StructField("date_scraped_sys", StringType(), True), # cast to timestamp later
+        StructField("page_sys", IntegerType(), True),
+        StructField("run_id_sys", StringType(), True),
     ]
 )
 
@@ -173,6 +235,11 @@ TARGET_SCHEMA_LOCATIONS = ArrayType(StructType([
     StructField("longitude", FloatType(), True),
 ]))
 
+TARGET_SCHEMA_LANGUAGES = ArrayType(StructType([
+    StructField("name", StringType(), True),    # english, german etc
+    StructField("level", StringType(), True)    # a1, c2 etc
+]))
+
 
 TARGET_SCHEMA = StructType(
     [
@@ -186,7 +253,7 @@ TARGET_SCHEMA = StructType(
         StructField("company", StringType(), False),
         StructField("skills_required", ArrayType(StringType()), True),
         StructField("skills_nice_to_have", ArrayType(StringType()), True),
-        StructField("languages", ArrayType(StringType()), True),
+        StructField("languages", TARGET_SCHEMA_LANGUAGES, True),
         StructField("workplace_type", ArrayType(StringType()), True),
         StructField("salary_info", TARGET_SCHEMA_SALARY_INFO, True),
         StructField("seniority", ArrayType(StringType()), True),  # can be array [junior, mid]
