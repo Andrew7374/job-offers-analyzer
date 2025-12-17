@@ -30,11 +30,11 @@ def transform_nofluffjobs(df: DataFrame) -> DataFrame:
         when(col('location.fullyRemote') == False, array(lit("office"))).otherwise(array(lit("remote"))).alias('workplace_type'),   # na podstawie places[]
         array(struct(
             col("salary.type").alias("contract_type"),
-            lit('full-time').alias("employment_type"),   # zalozenie
+            lit(None).alias("employment_type"),   # zalozenie
             when(col("salary").getField('from').isNotNull(), col("salary").getField('from')).otherwise(lit(None)).alias("salary_min"),
             when(col("salary").getField('to').isNotNull(), col("salary").getField('from')).otherwise(lit(None)).alias("salary_max"),
             col("salary.currency").alias("currency"),
-            lit('monthly').alias("period")               # zalozenie
+            lit(None).alias("period")               # zalozenie
         )).alias('salary_info'),
         from_json(col('seniority'), ArrayType(StringType())).alias('seniority'),
         # country - MISSING
@@ -167,7 +167,7 @@ def transform_justjoinit(df: DataFrame) -> DataFrame:
             x["from"].alias("salary_min"),
             x["to"].alias("salary_max"),
             x["currency"].alias("currency"),
-            lit('monthly').alias('period')      # zalozenie, brak w danych
+            lit(None).alias('period')
         )).alias('salary_info'),
         array(col('experienceLevel')).alias('seniority'),
         # country - MISSING

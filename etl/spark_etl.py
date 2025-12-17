@@ -1,13 +1,13 @@
 from pyspark.sql import SparkSession
-from pyspark.sql.types import StructType, StructField, StringType, TimestampType, IntegerType, ArrayType, FloatType, \
-    DateType, BooleanType
 import os
-from pyspark.sql.functions import *
 from schemas import *
 from normalizers import *
 from transformations import *
 
-os.environ['HADOOP_HOME'] = r"D:\hadoop"          # katalog, gdzie masz winutils.exe
+# =========================
+# 1. Konfiguracja środowiska
+# =========================
+os.environ['HADOOP_HOME'] = r"D:\hadoop"
 os.environ['hadoop.home.dir'] = r"D:\hadoop"
 
 # Inicjalizacja SparkSession z konektorem MongoDB
@@ -17,15 +17,14 @@ spark = SparkSession.builder \
     .config("spark.mongodb.read.connection.uri", "mongodb://admin:secret@localhost:27017") \
     .getOrCreate()
 
-# Odczyt danych z bazy i kolekcji
+# =========================
+# 2. Extract – pobranie danych z MongoDB
+# =========================
 df_nofluffjobs = spark.read.format("mongodb") \
     .option("database", "job_offers") \
     .option("collection", "offers_raw_nofluffjobs") \
     .schema(schema=NOFLUFFJOBS_SCHEMA) \
     .load().withColumn('service_name_sys', lit('nofluffjobs'))
-
-df_nofluffjobs.printSchema()
-df_nofluffjobs.show(5, truncate=False)
 
 df_solidjobs = spark.read.format("mongodb") \
     .option("database", "job_offers") \
@@ -33,72 +32,90 @@ df_solidjobs = spark.read.format("mongodb") \
     .schema(schema=SOLIDJOBS_SCHEMA) \
     .load().withColumn('service_name_sys', lit('solidjobs'))
 
-#df_solidjobs.printSchema()
-#df_solidjobs.show(5, truncate=False)
-
 df_justjoinit = spark.read.format("mongodb") \
     .option("database", "job_offers") \
     .option("collection", "offers_raw_justjoinit") \
     .schema(schema=JUSTJOINIT_SCHEMA) \
     .load().withColumn('service_name_sys', lit('justjoinit'))
 
-# df_justjoinit.printSchema()
-# df_justjoinit.show(5, truncate=False)
-
-# Czyszczenie / target schema
+# =========================
+# 3. Transform – czyszczenie i dopasowanie do target schema
+# =========================
 df_nofluffjobs_clean = transform_nofluffjobs(df_nofluffjobs)
 df_solidjobs_clean = transform_solidjobs(df_solidjobs)
 df_justjoinit_clean = transform_justjoinit(df_justjoinit)
 
-#df_nofluffjobs_clean.printSchema()
-#df_nofluffjobs_clean.show(5, truncate=False)
-df_solidjobs_clean.printSchema()
-df_solidjobs_clean.show(5, truncate=False)
-print('clean')
-df_justjoinit_clean.printSchema()
-df_justjoinit.show(5, truncate=False)
+# Wymuszenie wspólnego schematu (TARGET_SCHEMA)
+df_justjoinit_enforced = enforce_schema(df_justjoinit_clean, TARGET_SCHEMA)
+df_solidjobs_enforced = enforce_schema(df_solidjobs_clean, TARGET_SCHEMA)
+df_nofluffjobs_enforced = enforce_schema(df_nofluffjobs_clean, TARGET_SCHEMA)
 
-# Wymuszenie typu TARGET_SCHEMA - dla brakujacych kolumn bedzie NULL
-print('enforced')
-df_justjoinit_clean_enforced = enforce_schema(df_justjoinit_clean, TARGET_SCHEMA)
-#df_justjoinit_clean_enforced.printSchema()
-df_solidjobs_clean_enforced = enforce_schema(df_solidjobs_clean, TARGET_SCHEMA)
-#df_solidjobs_clean_enforced.show(10, False)
-
-df_all_clean_enforced = df_justjoinit_clean_enforced.unionByName(df_solidjobs_clean, True).unionByName(df_nofluffjobs_clean, True)
+# =========================
+# 4. Union – połączenie wszystkich serwisów w jeden zbiór
+# =========================
+df_all_clean = df_nofluffjobs_enforced \
+    .unionByName(df_solidjobs_enforced, allowMissingColumns=True) \
+    .unionByName(df_justjoinit_enforced, allowMissingColumns=True)
+df_all_clean_enforced = df_justjoinit_enforced.unionByName(df_solidjobs_enforced, True).unionByName(df_nofluffjobs_enforced, True)
 
 df_all_clean_enforced.printSchema()
 df_all_clean_enforced.sample(fraction=0.05).show(100, False)
 
-# # Normalizacja
-# df_all_normalized = normalize_all(df_all_clean)
-# df_all_normalized.printSchema()
-#
-# # Prezentacja
-# df_sample = df_all_normalized.sample(fraction=0.05)  # losowe ograniczenie danych do 5%
-# df_sample.show(100, truncate=False)
+# =========================
+# 5. Normalize – ujednolicenie formatów (skills, remote, salary)
+# =========================
+df_all_normalized = normalize_all(df_all_clean)
+
+# =========================
+# 6. Load – zapis danych do formatu dla Power BI
+# =========================
+# df_all_normalized.write.format("parquet") \
+#     .mode("overwrite") \
+#     .save("output/job_offers_clean")
+
+# =========================
+# 7. (Opcjonalnie) Sample – podgląd danych
+# =========================
+df_all_normalized.sample(fraction=0.05).show(100, truncate=False)
+
+
+# =========================
+# 8. (Opcjonalnie) Analityka - osobny plik
+# =========================
+
+#todo gpt sugerowal zrobic osobny plik spark_analytics.py, ktory bedzie bral dane z tego parqueta i tworzyl
+#czesc agregacji (tych kosztownych) tutaj i wyniki wrzucal - no wlasnie - moze do tabel SQL po drodze?
+# i wtedy powerBI czyta sobie plik parquet i ma calosc do prostych analiz + te bardziej somplikowane, bierze
+# gotowe dane z SQL i tylko robi warstwe prezentacyjna
+
+print('Ilość ofert per serwis oraz łącznie')
+df_grouped = df_all_normalized.groupBy('service_name_sys').count()
+df_total = df_all_normalized.select(count("*").alias("count")).withColumn("service_name_sys", lit("count_total"))
+df_result = df_grouped.unionByName(df_total)
+df_result.show(n=10, truncate=False)
+
+print('Ilości ofert per tryb pracy (zdalna, stacjonarna, hybrydowa)')
+df_all_normalized.groupBy('workplace_type').count().show(n=10, truncate=False)
 
 
 
 # Agregacje - pomysly
 
+##   0. ilosci ofert per serwis
 #   1. min/max/srednie zarobki w zaleznosci od lokalizacji
 #   2. wykres zarobki, a umiejetnosci + popularnosc umiejetnosci na stanowiskach z obszaru 'Data'
 #   3. wykres zarobki, a seniority
-#   4. stosunek ilosci ofert remote/stacjonarnie/hybrid
+##   4. stosunek ilosci ofert remote/stacjonarnie/hybrid
 #   5. ktore firmy placa najwiecej? ktore firmy maja najwiecej ofert?
 #   6. interaktywna mapa - mam dane lokalizacyjne
 #   7. mozna sprobowac tez zrobic cos z opisami firm, np parsowac umiejetnosci stamtad do innej kolumny - nie
 #   wszystkie skillsy sa w ogloszeniu w sekcji 'skills', czesto dodatkowe sa tam wrzucane
-#
 
 # todo next time
-## 1. languages / skills - jaki format? sama lista czy uwzgledniac tez te poziomy (solidjobs)?
-## 2. languages / skills - ujednolicic format, bo jjit bralem tak jak bylo, a solidjobs to lista
-## 3. zastanowic sie nad remotePossible w solidjobs w transformations - chyba lepiej zrobic odrazu tam mapowanie, taka wstepna normalizacja
-## 4. zrobic scheme i transformacje dla nofluffjobs
-# 4.1 - sprawdzic nofluffjobs finalny schemat + zrobic enforce
-# 5. posprzatac spark_etl, ladnie opisac etapy, sformatowac kod
-# 6. napisac kolejne funkcje normalizacji
+# 1. przemyslec architekture i gdzie robic agregacje
+# pomysl1: najbardziej kozstowne agregacje w sparku, wyniki do plikow/tabeli SQL -> powerBI czyta gotowe wynikowe pliki/tabele i robi tylko wykres
+# + dodatkowo powerBI czyta finalny plik .parquet i proste agregacje robi po swojej stronie
+# pomysl2: wszystkie agregacje w powerBI, spark zapisuje do pliku/tabeli df_normalized
+
 
 
