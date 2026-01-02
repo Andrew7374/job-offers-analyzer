@@ -1,0 +1,409 @@
+skills_mapping:
+  .net core: .NET
+  .net: .NET
+  asp.net: .NET
+  asp.net core: .NET
+  asp.net mvc: .NET
+  asp.net web api: .NET
+
+  aws: AWS
+  amazon aws: AWS
+  aws glacier: AWS
+  aws s3: AWS
+  aws sagemaker: AWS
+  aws/azure/gcp/snowflake: Cloud
+
+  active directory: Active Directory
+  agile: Agile
+  agilepm: Agile
+  agile/scrum: Agile
+
+  ai: AI
+  ai systems design: AI
+  ai trends: AI
+  ai/ml: AI
+  agenticai: AI
+  autogen: AI
+
+  angular: Angular
+  angular.js: AngularJS
+  angularjs: AngularJS
+
+  ansible: Ansible
+  airflow: Airflow
+  apache airflow: Airflow
+
+  apache hadoop: Hadoop
+  apache spark: Apache Spark
+  apache spark / hadoop: Apache Spark
+  apache kafka: Kafka
+  apache nifi: Nifi
+
+  api: API
+  api design: API
+  api testing: API Testing
+
+  android: Android
+  android os: Android
+  android studio: Android
+
+  architecture: Architecture
+  architecture patterns: Architecture
+  architectural patterns: Architecture
+
+  azure: Azure
+  azure ai: Azure
+  azure active directory: Azure
+  azure advisor: Azure
+  azure app services: Azure
+  azure cloud services: Azure
+  azure cost management: Azure
+  azure db: Azure
+  azure data explorer: Azure
+  azure data factory: Azure
+  azure data lake: Azure
+  azure data lake storage: Azure
+  azure data platform: Azure
+  azure data services: Azure
+  azure databricks: Databricks
+  azure databrics: Databricks
+  azure devops: Azure
+  azure fabric: Azure
+  azure function: Azure
+  azure functions: Azure
+  azure pipelines: Azure
+  azure repos: Azure
+  azure sql: Azure
+  azure sql database: Azure
+  azure sql server: Azure
+  azure service bus: Azure
+  azure services: Azure
+  azure migrate: Azure
+  azure networking: Azure
+  azure/aws: Cloud
+  azure lub aws/gcp: Cloud
+  azurerbac: Azure
+
+  databricks: Databricks
+
+  bdd: BDD
+  bi: Business Intelligence
+  bpm: BPM
+  bpmn: BPMN
+  bpmn 2.0: BPMN
+  backend: Backend
+  backup: Backup
+  bamboo: CI/CD
+  bash: Bash
+  big data: Big Data
+  bigquery: BigQuery
+  bootstrap: Bootstrap
+  business analysis: Business Analysis
+  business central: Business Central
+  business intelligence: Business Intelligence
+
+  c: C
+  c#: C#
+  c++: C++
+  ci/cd: CI/CD
+  ci/cd pipelines: CI/CD
+  cms: CMS
+  crm: CRM
+  cuda: CUDA
+  cloud: Cloud
+  cloud computing: Cloud
+  cloud native technologies: Cloud Native
+  cloud platforms: Cloud
+  cloud security posture management: Cloud Security
+  cloudendure: CloudEndure
+  cloudflare: Cloudflare
+  confluence: Confluence
+  cybersecurity: Cybersecurity
+  cucumber: Cucumber
+  cypress: Cypress
+
+  d365: Dynamics 365
+  dax: DAX
+  db2: DB2
+  dbt: dbt
+  dbt cloude: dbt
+  ddd: DDD
+  data: Data
+  data engineering: Data Engineering
+  data science: Data Science
+  data warehouse: Data Warehouse
+  data warehousing: Data Warehouse
+  data lake: Data Lake
+  data platform: Data Platform
+  data modeling: Data Modeling
+  data analytics: Data Analytics
+  data analysis: Data Analysis
+  databases: Databases
+  database management: Database Management
+  database platform security: Database Security
+  datadog: Datadog
+  dataiku: Dataiku
+  dataverse: Dataverse
+  deep learning: Deep Learning
+  devops: DevOps
+  django: Django
+  docker: Docker
+  doctrine orm: Doctrine ORM
+  dynamics 365: Dynamics 365
+  dynamodb: DynamoDB
+
+  e-commerce integration: E-commerce
+  elt: ELT
+  etl: ETL
+  etl/elt: ETL/ELT
+  elastic stack: Elastic Stack
+  elasticsearch: Elasticsearch
+  embedded c: Embedded C
+  ember.js: Ember.js
+  english: English
+  enterprise architect: Enterprise Architecture
+  entity framework: Entity Framework
+  entra: Entra
+  excel: Excel
+  exchange: Exchange
+  express.js: Express.js
+
+  fastapi: FastAPI
+  figma: Figma
+  finops: FinOps
+  finance: Finance
+  firebase: Firebase
+  flask: Flask
+  flutter: Flutter
+  fortinet: Fortinet
+  fortran: Fortran
+  framework: Framework
+  frontend: Frontend
+
+  ga4: GA4
+  gcp: GCP
+  gcp bigquery: BigQuery
+  git: Git
+  github: GitHub
+  github actions: GitHub Actions
+  gitlab: GitLab
+  gitops: GitOps
+  go: Go
+  gradle: Gradle
+  grafana: Grafana
+  graphql: GraphQL
+  groovy: Groovy
+
+  hadoop: Hadoop
+  hardware: Hardware
+  helm: Helm
+  hibernate: Hibernate
+  hive: Hive
+  hyper-v: Hyper-V
+
+  iam: IAM
+  ibm: IBM
+  informatica: Informatica
+  infrastructure as code: IaC
+  iot: IoT
+  itil: ITIL
+  itsm: ITSM
+
+  j. angielski: język angielski
+  język angielski: język angielski
+  język angielski b2: język angielski
+  angielski: język angielski
+
+  jdbc: JDBC
+  jmeter: JMeter
+  jpa: JPA
+  json: JSON
+  junit: JUnit
+  java: Java
+  javascript: JavaScript
+  jenkins: Jenkins
+  jest: Jest
+  jira: Jira
+
+  kafka: Kafka
+  kanban: Kanban
+  keras: Keras
+  key vault: Azure
+  kotlin: Kotlin
+  kubernetes: Kubernetes
+
+  llm: LLM
+  llmops: LLMOps
+  laravel: Laravel
+  linux: Linux
+  lookml: LookML
+  looker: Looker
+  low-code: Low-code
+
+  m365: Microsoft 365
+  ml: Machine Learning
+  mlops: MLOps
+  mlflow: MLflow
+  mssql: MSSQL
+  ms azure: Azure
+  ms fabric: Microsoft Fabric
+  ms teams: Microsoft Teams
+  maven: Maven
+  microservices: Microservices
+  mongodb: MongoDB
+  mulesoft: MuleSoft
+  mysql: MySQL
+
+  nlp: NLP
+  nlu: NLU
+  nagios: Nagios
+  networking: Networking
+  next.js: Next.js
+  node.js: Node.js
+  numpy: NumPy
+
+  o365: Microsoft 365
+  ocr: OCR
+  oop: OOP
+  office: Microsoft Office
+  openai: OpenAI
+  openapi: OpenAPI
+  openshift: OpenShift
+  oracle: Oracle
+
+  php: PHP
+  phpunit: PHPUnit
+  pl/sql: PL/SQL
+  pmo: PMO
+  prince2: PRINCE2
+  pandas: Pandas
+  playwright: Playwright
+  postgresql: PostgreSQL
+  power bi: Power BI
+  power apps: Power Apps
+  power automate: Power Automate
+  power platform: Power Platform
+  powershell: PowerShell
+  prefect: Prefect
+  problem solving: Problem Solving
+  product management: Product Management
+  project management: Project Management
+  prometheus: Prometheus
+  protobuf: Protobuf
+  puppet: Puppet
+  pyspark: PySpark
+  pytorch: PyTorch
+  python: Python
+
+  qa: QA
+  qlik: Qlik
+  qt: Qt
+  quarkus: Quarkus
+
+  r: R
+  rag: RAG
+  rdbms: RDBMS
+  rest: REST
+  rpa: RPA
+  rabbitmq: RabbitMQ
+  react: React
+  react native: React Native
+  redis: Redis
+  redshift: Redshift
+  redux: Redux
+  reporting: Reporting
+  ruby: Ruby
+  rust: Rust
+
+  sap: SAP
+  sas: SAS
+  scss: SCSS
+  seo: SEO
+  siem: SIEM
+  soap: SOAP
+  solid: SOLID
+  spfx: SPFx
+  sql: SQL
+  sql server: SQL Server
+  ssis: SSIS
+  ssrs: SSRS
+  saas: SaaS
+  scala: Scala
+  scrum: Scrum
+  security: Security
+  selenium: Selenium
+  servicenow: ServiceNow
+  sharepoint: SharePoint
+  shopify: Shopify
+  snowflake: Snowflake
+  soapui: SoapUI
+  software development: Software Development
+  sonarqube: SonarQube
+  spark: Apache Spark
+  spring: Spring
+  spring boot: Spring Boot
+  spring cloud: Spring Cloud
+  stakeholder management: Stakeholder Management
+  swift: Swift
+  symfony: Symfony
+  synapse: Synapse
+  system analysis: System Analysis
+
+  t-sql: T-SQL
+  tcp/ip: TCP/IP
+  tdd: TDD
+  tableau: Tableau
+  talend: Talend
+  team management: Team Management
+  tensorflow: TensorFlow
+  teradata: Teradata
+  terraform: Terraform
+  testing: Testing
+  tomcat: Tomcat
+  troubleshooting: Troubleshooting
+  typescript: TypeScript
+
+  ui design: UI Design
+  uml: UML
+  ux design: UX Design
+  unit testing: Unit Testing
+  unix: Unix
+
+  vba: VBA
+  vmware: VMware
+  vpn: VPN
+  verilog: Verilog
+  vertex ai: Vertex AI
+  virtualization: Virtualization
+  visual studio: Visual Studio
+  vue.js: Vue.js
+
+  waf: WAF
+  wan: WAN
+  wcag: WCAG
+  wcf: WCF
+  web accessibility: Web Accessibility
+  web development: Web Development
+  web services: Web Services
+  websockets: WebSockets
+  webpack: Webpack
+  windows: Windows
+  windows server: Windows Server
+  wireshark: Wireshark
+  woocommerce: WooCommerce
+  wordpress: WordPress
+
+  x++: X++
+  x-ray: X-Ray
+  xdebug: XDebug
+  xgboost: XGBoost
+  xml: XML
+  xsd: XSD
+  xslt: XSLT
+  xamarin: Xamarin
+  xcode: Xcode
+
+  yaml: YAML
+  yocto: Yocto
+
+  zabbix: Zabbix
